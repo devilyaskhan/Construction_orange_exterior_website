@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs><linearGradient id="plaster" x2=".4" y2="1"><stop stop-color="#ffa74d"/><stop offset="1" stop-color="#ffdcbd"/></linearGradient></defs>
+  <path d="M7.5 20 24 6l16.5 14v22H28V29.7h-8V42H7.5z" fill="url(#plaster)"/>
+  <path d="M8.3 21v20H6.1M40.1 21v20h2" stroke="#f07916" stroke-width="2.7" stroke-linecap="round"/>
+  <path fill="#fa7502" d="M33 6h5.5v11H33zM6 40h14v2.2H6zm22 0h14v2.2H28z"/>
+  <path d="M3.1 23 24 4.8 44.9 23" fill="none" stroke="#f97306" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
