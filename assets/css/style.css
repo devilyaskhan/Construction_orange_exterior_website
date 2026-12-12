@@ -843,8 +843,34 @@ a.photo-promo:hover > img { transform: scale(1.035); }
 .policy-links { display: flex; align-items: center; }
 .policy-links button { line-height: 1.28; }
 .policy-links button + button { margin-left: 1rem; padding-left: 1rem; border-left: 1px solid #ffffff42; }
-.back-top { width: 2rem; height: 2rem; margin-left: 1.25rem; border: 1px solid #ffffff4d; border-radius: .39rem; color: white; font-size: .95rem; }
+.back-top {
+  position: fixed;
+  right: clamp(1rem, 2vw, 1.6rem);
+  bottom: calc(clamp(1rem, 2vw, 1.6rem) + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 3.15rem;
+  height: 3.15rem;
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  color: white;
+  font-size: 1.02rem;
+  background: linear-gradient(145deg, #123a54, var(--navy));
+  box-shadow: 0 .9rem 1.8rem -.7rem rgb(3 18 30 / 60%), inset 0 1px 0 rgb(255 255 255 / 16%);
+  transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s, background-color .22s, box-shadow .22s;
+}
 .back-top .icon { transform: rotate(-90deg); }
+.back-top:hover, .back-top:focus-visible {
+  color: #fff;
+  background: linear-gradient(145deg, #ffa541, var(--orange) 55%, #ee6f00);
+  box-shadow: 0 1.1rem 2.2rem -.7rem rgb(255 133 10 / 62%), inset 0 1px 0 rgb(255 255 255 / 30%);
+  transform: translateY(-3px);
+}
+.has-js .back-top { opacity: 0; visibility: hidden; transform: translateY(1rem) scale(.9); pointer-events: none; }
+.has-js .back-top.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.has-js .back-top.is-visible:hover, .has-js .back-top.is-visible:focus-visible { transform: translateY(-3px); }
 .site-footer :is(a:not(.brand), .policy-links button) { transition: color .2s; }
 .site-footer :is(a:not(.brand), .policy-links button):hover { color: #ff9e47; }
 
@@ -1173,7 +1199,6 @@ dialog::backdrop { background: rgb(0 14 25 / 82%); }
   .footer-updates p { width: 91%; }
   .subscribe-line .button { width: 3rem; }
   .footer-bottom { padding: 1.36rem 0 1.8rem; font-size: .832rem; }
-  .back-top { width: 2.55rem; height: 2.55rem; }
 }
 @media (max-width: 900px) {
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.85rem 1.44rem; }
@@ -1486,7 +1511,7 @@ dialog::backdrop { background: rgb(0 14 25 / 82%); }
   .footer-column { font-size: .822rem; }
   .footer-bottom { font-size: .79rem; }
   .policy-links button + button { margin-left: .6rem; padding-left: .6rem; }
-  .back-top { margin-left: .8rem; width: 2.4rem; height: 2.4rem; }
+  .back-top { width: 2.8rem; height: 2.8rem; }
   .form-actions .button { padding-inline: .66rem; }
   .info-dialog { padding: 1.18rem; }
   .info-dialog .dialog-close { top: .68rem; right: .67rem; }

@@ -10,6 +10,7 @@ const FORM_ENDPOINTS = {
 };
 
 (() => {
+  document.documentElement.classList.add('has-js');
   const $ = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,6 +28,26 @@ const FORM_ENDPOINTS = {
     let queued = false;
     const update = () => {
       header.classList.toggle('is-stuck', window.scrollY > 6);
+      queued = false;
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pageshow', update);
+  }
+
+  // Reveal a floating shortcut once the visitor has scrolled past the hero.
+  function backToTop() {
+    const buttons = all('.back-top');
+    if (!buttons.length) return;
+    let queued = false;
+    const update = () => {
+      const show = window.scrollY > 320;
+      buttons.forEach(button => button.classList.toggle('is-visible', show));
       queued = false;
     };
     const onScroll = () => {
@@ -572,6 +593,7 @@ const FORM_ENDPOINTS = {
   }
 
   stickyHeader();
+  backToTop();
   navigation();
   all('.project-section').forEach(projects);
   all('.comparison').forEach(comparisons);
