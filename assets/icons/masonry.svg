@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <g fill="#fb7a06">
-    <rect x="13.5" y="6.5" width="19.2" height="6.9" rx="1"/><rect x="35.4" y="6.5" width="9.8" height="6.9" rx="1" fill="#e96905"/>
-    <rect x="2.8" y="15.8" width="19.8" height="7.1" rx="1" fill="#ff9334"/><rect x="25.2" y="15.8" width="20" height="7.1" rx="1"/>
-    <rect x="2.8" y="25.3" width="8.8" height="7" rx="1"/><rect x="14.1" y="25.3" width="18.9" height="7" rx="1" fill="#e75e00"/><rect x="35.4" y="25.3" width="9.8" height="7" rx="1" fill="#ff9c3e"/>
-    <rect x="2.8" y="34.7" width="19.8" height="7.1" rx="1"/><rect x="25.2" y="34.7" width="20" height="7.1" rx="1" fill="#ee6c06"/>
+  <g fill="#F07339">
+    <rect x="13.5" y="6.5" width="19.2" height="6.9" rx="1"/><rect x="35.4" y="6.5" width="9.8" height="6.9" rx="1" fill="#000000"/>
+    <rect x="2.8" y="15.8" width="19.8" height="7.1" rx="1" fill="#F07339"/><rect x="25.2" y="15.8" width="20" height="7.1" rx="1"/>
+    <rect x="2.8" y="25.3" width="8.8" height="7" rx="1"/><rect x="14.1" y="25.3" width="18.9" height="7" rx="1" fill="#000000"/><rect x="35.4" y="25.3" width="9.8" height="7" rx="1" fill="#F07339"/>
+    <rect x="2.8" y="34.7" width="19.8" height="7.1" rx="1"/><rect x="25.2" y="34.7" width="20" height="7.1" rx="1" fill="#F07339"/>
   </g>
 </svg>

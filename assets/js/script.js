@@ -16,6 +16,74 @@ const FORM_ENDPOINTS = {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const email = 'info@orangeexteriors.com';
 
+  // Home-page before/after showcase. Each card cycles through complete photo pairs.
+  const WORK_GALLERIES = {
+    stucco: [
+      {
+        category: 'Stucco Repairs',
+        title: 'Cracked Stucco Repair',
+        location: 'Edmonton, AB',
+        note: 'Cracked, weathered stucco rebuilt and finished in a bright, weather-tight white.',
+        href: 'projects.html',
+        before: {
+          src: 'assets/images/stucco-repair-before.webp', width: 1100, height: 804,
+          alt: 'Traditional grey stucco on a two-storey home before repair'
+        },
+        after: {
+          src: 'assets/images/stucco-repair-after.webp', width: 1100, height: 807,
+          alt: 'The same home with a clean, new white stucco finish'
+        }
+      },
+      {
+        category: 'Stucco Installations',
+        title: 'New Home Stucco',
+        location: 'Spruce Grove, AB',
+        note: 'New-build walls finished with a consistent stucco system around windows and trim.',
+        href: 'projects.html',
+        before: {
+          src: 'assets/images/installation-before.webp', width: 1080, height: 810,
+          alt: 'New exterior walls being finished with stucco on a home under construction'
+        },
+        after: {
+          src: 'assets/images/installation-after.webp', width: 1080, height: 810,
+          alt: 'Finished stucco columns and exterior walls on a completed home'
+        }
+      }
+    ],
+    stone: [
+      {
+        category: 'Parging',
+        title: 'Foundation Parging Rebuild',
+        location: 'St. Albert, AB',
+        note: 'Cracked foundation parging removed and rebuilt for a clean, dry, protected base.',
+        href: 'projects.html',
+        before: {
+          src: 'assets/images/parging-before.webp', width: 1060, height: 795,
+          alt: 'Cracked parging along the foundation of a brick home'
+        },
+        after: {
+          src: 'assets/images/parging-after.webp', width: 1060, height: 795,
+          alt: 'The same foundation with new textured parging'
+        }
+      },
+      {
+        category: 'Masonry & Stonework',
+        title: 'Stone Entry Restoration',
+        location: 'Sherwood Park, AB',
+        note: 'Failed stone veneer reset with new flashing and mortar for a seamless entry finish.',
+        href: 'projects.html',
+        before: {
+          src: 'assets/images/masonry-before.webp', width: 1100, height: 672,
+          alt: 'Damage exposed behind the stone at an entry corner'
+        },
+        after: {
+          src: 'assets/images/masonry-after.webp', width: 1100, height: 681,
+          alt: 'Restored stucco and new stone finish on the same entry corner'
+        }
+      }
+    ]
+  };
+
   function animateIn(element) {
     if (reducedMotion.matches || !element.animate) return;
     element.animate([{ opacity: .42 }, { opacity: 1 }], { duration: 270, easing: 'ease-out' });
@@ -65,13 +133,43 @@ const FORM_ENDPOINTS = {
     const menu = $('.menu-toggle');
     const services = $('.nav-services');
     const toggle = $('.dropdown-toggle');
+    const sub = $('[data-dropdown-sub]');
+    const subToggle = sub ? $('.submenu-toggle', sub) : null;
     const compact = matchMedia('(max-width: 980px)');
     let pinned = false;
 
+    function positionSubmenu() {
+      if (!sub) return;
+      const menu = $('.submenu', sub);
+      if (!menu) return;
+      menu.classList.remove('submenu--left');
+      // Only position as flyout on desktop hover-capable layouts.
+      if (compact.matches) return;
+      const wasOpen = sub.classList.contains('is-open');
+      // Temporarily measure the flyout position.
+      menu.style.display = 'block';
+      menu.style.visibility = 'hidden';
+      menu.style.pointerEvents = 'none';
+      const rect = menu.getBoundingClientRect();
+      menu.style.display = '';
+      menu.style.visibility = '';
+      menu.style.pointerEvents = '';
+      const overflowRight = rect.right > window.innerWidth - 8;
+      const overflowLeft = rect.left < 8;
+      if (overflowRight && !overflowLeft) menu.classList.add('submenu--left');
+    }
+    function submenu(open) {
+      if (!sub || !subToggle) return;
+      sub.classList.toggle('is-open', open);
+      subToggle.setAttribute('aria-expanded', String(open));
+      subToggle.setAttribute('aria-label', open ? 'Hide flooring services' : 'Show flooring services');
+      if (open) positionSubmenu();
+    }
     function dropdown(open, byClick = false) {
       pinned = open && byClick;
       services.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
+      if (!open) submenu(false);
     }
     function showMenu(open) {
       header.classList.toggle('is-open', open);
@@ -81,6 +179,36 @@ const FORM_ENDPOINTS = {
     }
     menu.addEventListener('click', () => showMenu(!header.classList.contains('is-open')));
     toggle.addEventListener('click', () => dropdown(!pinned, true));
+    if (subToggle) {
+      subToggle.addEventListener('click', event => {
+        event.stopPropagation();
+        submenu(!sub.classList.contains('is-open'));
+      });
+    }
+    // Desktop hover flyout: open on hover/focus within Flooring item.
+    if (sub) {
+      let closeTimer = 0;
+      const clearClose = () => { if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; } };
+      const scheduleClose = () => {
+        clearClose();
+        closeTimer = window.setTimeout(() => { if (!compact.matches) submenu(false); }, 180);
+      };
+      sub.addEventListener('pointerenter', event => {
+        if (compact.matches || event.pointerType === 'touch') return;
+        clearClose();
+        submenu(true);
+      });
+      sub.addEventListener('pointerleave', event => {
+        if (compact.matches || event.pointerType === 'touch') return;
+        scheduleClose();
+      });
+      sub.addEventListener('focusin', () => { if (!compact.matches) submenu(true); });
+      sub.addEventListener('focusout', event => {
+        if (compact.matches) return;
+        if (!sub.contains(event.relatedTarget)) submenu(false);
+      });
+      window.addEventListener('resize', () => { if (sub.classList.contains('is-open')) positionSubmenu(); });
+    }
     services.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && !compact.matches && !pinned) dropdown(true);
     });
@@ -96,7 +224,10 @@ const FORM_ENDPOINTS = {
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
-      if (services.classList.contains('is-open')) {
+      if (sub && sub.classList.contains('is-open')) {
+        submenu(false);
+        subToggle.focus();
+      } else if (services.classList.contains('is-open')) {
         dropdown(false);
         toggle.focus();
       } else if (header.classList.contains('is-open')) {
@@ -281,19 +412,353 @@ const FORM_ENDPOINTS = {
     });
   }
 
+  // Pointer and touch dragging for the paired before/after carousels.
+  // The returned guard keeps a swipe from also opening the lightbox.
+  function dragStep(element, step) {
+    let startX = 0, startY = 0, tracking = false, draggedAt = 0;
+    element.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      tracking = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    element.addEventListener('pointerup', event => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy)) {
+        draggedAt = Date.now();
+        step(dx < 0 ? 1 : -1);
+      }
+    });
+    element.addEventListener('pointercancel', () => { tracking = false; });
+    return () => Date.now() - draggedAt < 260;
+  }
+
+  let workLightboxCount = 0;
+
+  function showWorkPair(items, start, trigger) {
+    if (!items.length || $('.work-lightbox[open]')) return;
+    let current = start;
+    const titleId = `work-lightbox-title-${++workLightboxCount}`;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'work-lightbox';
+    dialog.setAttribute('aria-labelledby', titleId);
+    dialog.innerHTML = `
+      <button type="button" class="dialog-close" aria-label="Close project photos"><span class="icon i-close" aria-hidden="true"></span></button>
+      <div class="work-lightbox__head">
+        <div class="work-lightbox__head-main">
+          <p class="work-lightbox__eyebrow">Project showcase</p>
+          <p class="work-tag" data-lb-tag></p>
+          <h2 id="${titleId}" data-lb-title></h2>
+          <p class="work-lightbox__location"><span class="icon i-pin" aria-hidden="true"></span><span data-lb-location></span></p>
+        </div>
+      </div>
+      <div class="work-lightbox__stage">
+        <figure class="work-lightbox__frame">
+          <img alt="" data-lb-before>
+          <span class="work-flag work-flag--before">Before</span>
+        </figure>
+        <figure class="work-lightbox__frame">
+          <img alt="" data-lb-after>
+          <span class="work-flag work-flag--after">After</span>
+        </figure>
+      </div>
+      <div class="work-lightbox__foot">
+        <p class="work-lightbox__note" data-lb-note></p>
+        <div class="work-lightbox__nav" aria-label="Project photo navigation">
+          <button type="button" class="work-lightbox__prev" aria-label="Previous project photo"><span class="icon i-arrow" aria-hidden="true"></span></button>
+          <span class="work-lightbox__counter" data-lb-counter aria-live="polite"></span>
+          <button type="button" class="work-lightbox__next" aria-label="Next project photo"><span class="icon i-arrow" aria-hidden="true"></span></button>
+        </div>
+      </div>`;
+    const beforeImage = $('[data-lb-before]', dialog);
+    const afterImage = $('[data-lb-after]', dialog);
+    const tag = $('[data-lb-tag]', dialog);
+    const title = $('[data-lb-title]', dialog);
+    const location = $('[data-lb-location]', dialog);
+    const note = $('[data-lb-note]', dialog);
+    const counter = $('[data-lb-counter]', dialog);
+    const stage = $('.work-lightbox__stage', dialog);
+    const nav = $('.work-lightbox__nav', dialog);
+
+    function change(index, animate = true) {
+      current = (index + items.length) % items.length;
+      const item = items[current];
+      [beforeImage, afterImage].forEach((image, i) => {
+        const photo = i === 0 ? item.before : item.after;
+        image.src = photo.src;
+        image.alt = photo.alt;
+        image.width = photo.width;
+        image.height = photo.height;
+      });
+      tag.textContent = item.category;
+      title.textContent = item.title;
+      location.textContent = item.location;
+      note.textContent = item.note;
+      counter.textContent = `${current + 1} / ${items.length}`;
+      nav.hidden = items.length < 2;
+      if (animate) animateIn(stage);
+    }
+
+    $('.dialog-close', dialog).addEventListener('click', () => dialog.close());
+    $('.work-lightbox__prev', dialog).addEventListener('click', () => change(current - 1));
+    $('.work-lightbox__next', dialog).addEventListener('click', () => change(current + 1));
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        change(current - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        change(current + 1);
+      }
+    });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
+    });
+    dragStep(stage, offset => change(current + offset));
+    document.body.append(dialog);
+    change(start, false);
+    dialog.showModal();
+  }
+
+  function featuredWork(section) {
+    all('[data-work-gallery]', section).forEach(card => {
+      const items = WORK_GALLERIES[card.dataset.workGallery];
+      if (!items || !items.length) return;
+      const compare = $('[data-work-compare]', card);
+      const slider = $('.work-range', compare);
+      const beforeImage = $('[data-work-before]', card);
+      const afterImage = $('[data-work-after]', card);
+      const tag = $('[data-work-tag]', card);
+      const title = $('[data-work-title]', card);
+      const location = $('[data-work-location]', card);
+      const note = $('[data-work-note]', card);
+      const status = $('[data-work-status]', card);
+      const link = $('[data-work-link]', card);
+      const zoom = $('[data-work-zoom]', card);
+      let index = 0;
+
+      function split() {
+        const value = slider.valueAsNumber;
+        compare.style.setProperty('--split', `${value}%`);
+        slider.setAttribute('aria-valuetext', `${value}% before, ${100 - value}% after`);
+      }
+
+      function splitAt(clientX) {
+        const rect = compare.getBoundingClientRect();
+        const value = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        slider.value = String(value);
+        split();
+      }
+
+      slider.addEventListener('input', split);
+
+      // Double-click/double-tap toggles lock. On unlock it immediately engages
+      // scrubbing at the pointer position so the user can keep holding and drag.
+      // Single drag on the divider/handle also works reliably.
+      const interaction = { active: false, dragging: false, scrubbed: false, downX: 0, tapAt: 0, touchToggleAt: 0 };
+      let autoLockTimer = 0;
+      function clearAutoLock() { clearTimeout(autoLockTimer); autoLockTimer = 0; }
+      function setActive(active) {
+        clearAutoLock();
+        interaction.active = active;
+        interaction.dragging = false;
+        interaction.scrubbed = false;
+        compare.classList.toggle('is-active', active);
+        compare.setAttribute('data-compare-active', String(active));
+        status.textContent = active
+          ? `Comparison unlocked for ${items[index].title}. Drag to compare. Double-click or press Escape to lock.`
+          : 'Comparison locked. The divider stays where you left it. Double-click the photo to unlock and drag.';
+      }
+      function isDividerTarget(target) {
+        return Boolean(target.closest('.work-divider-hit, .work-handle, .work-range'));
+      }
+      function touchTap() {
+        const now = performance.now();
+        const double = now - interaction.tapAt < 700;
+        interaction.tapAt = double ? 0 : now;
+        return double;
+      }
+      function beginDrag(event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return false;
+        interaction.dragging = true;
+        interaction.scrubbed = false;
+        interaction.downX = event.clientX;
+        compare.setPointerCapture?.(event.pointerId);
+        splitAt(event.clientX);
+        return true;
+      }
+      compare.addEventListener('dblclick', event => {
+        if (event.target.closest('[data-work-prev], [data-work-next], [data-work-zoom]')) return;
+        // pointerdown already handled the double-press toggle/drag for mouse.
+        if (performance.now() - interaction.touchToggleAt < 700) return;
+        event.preventDefault();
+      });
+      compare.addEventListener('pointermove', event => {
+        if (!interaction.active || !interaction.dragging) return;
+        if (Math.abs(event.clientX - interaction.downX) > 3) interaction.scrubbed = true;
+        splitAt(event.clientX);
+      });
+      compare.addEventListener('pointerdown', event => {
+        if (event.target.closest('[data-work-prev], [data-work-next], [data-work-zoom]')) return;
+        const onDivider = isDividerTarget(event.target);
+
+        // Touch: double-tap toggles/unlocks and immediately drags; single drag works when active.
+        if (event.pointerType === 'touch') {
+          if (touchTap()) {
+            event.preventDefault();
+            interaction.touchToggleAt = performance.now();
+            if (interaction.active) { setActive(false); return; }
+            setActive(true);
+            beginDrag(event);
+            return;
+          }
+          if (interaction.active && (onDivider || interaction.dragging)) {
+            event.preventDefault();
+            beginDrag(event);
+          }
+          return;
+        }
+
+        // Mouse: detect double-press on pointerdown so user can hold on 2nd click and drag immediately.
+        const now = performance.now();
+        const isDoublePress = now - interaction.tapAt < 450;
+        if (isDoublePress) {
+          interaction.tapAt = 0;
+          interaction.touchToggleAt = now;
+          event.preventDefault();
+          clearTimeout(openTimer);
+          // Double-press toggles: if active lock it; if not, activate and drag immediately.
+          if (interaction.active) { setActive(false); return; }
+          setActive(true);
+          beginDrag(event);
+          return;
+        }
+        interaction.tapAt = now;
+
+        // Mouse: single press on divider activates and drags reliably.
+        if (onDivider) {
+          if (!interaction.active) setActive(true);
+          beginDrag(event);
+        }
+      });
+      const armAutoLock = () => {
+        clearAutoLock();
+        autoLockTimer = window.setTimeout(() => { if (interaction.active && !interaction.dragging) setActive(false); }, 650);
+      };
+      compare.addEventListener('pointerdown', () => { clearAutoLock(); }, { capture: true });
+      compare.addEventListener('pointerup', event => {
+        if (event.pointerType === 'touch') {
+          // Record tap for double-tap detection (works for image taps too).
+          if (!interaction.active) { touchTap(); return; }
+          if (touchTap()) { interaction.touchToggleAt = performance.now(); setActive(false); return; }
+          const wasDrag = interaction.dragging;
+          const scrubbed = interaction.scrubbed;
+          interaction.dragging = false;
+          interaction.scrubbed = false;
+          if (wasDrag && scrubbed) setActive(false);
+          return;
+        }
+        if (!interaction.active) return;
+        const wasDrag = interaction.dragging;
+        const scrubbed = interaction.scrubbed;
+        interaction.dragging = false;
+        interaction.scrubbed = false;
+        // Lock after an actual drag release; keep position.
+        if (wasDrag && scrubbed) { setActive(false); return; }
+        // Plain click on divider: keep active briefly to allow double-press, then auto-lock.
+        armAutoLock();
+      });
+      compare.addEventListener('pointercancel', () => { if (interaction.active) setActive(false); });
+      compare.addEventListener('lostpointercapture', () => { interaction.dragging = false; });
+      compare.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'touch') return;
+        if (interaction.active) { interaction.dragging = false; setActive(false); }
+      });
+
+      // Click image area (not divider/arrows/zoom) opens the larger-photo modal.
+      // Delay slightly so a double-click/double-press can cancel it.
+      let openTimer = 0;
+      compare.addEventListener('click', event => {
+        if (event.target.closest('[data-work-prev], [data-work-next], [data-work-zoom], .work-divider-hit, .work-handle')) return;
+        if (interaction.active || interaction.scrubbed) return;
+        if (performance.now() - interaction.touchToggleAt < 700) return;
+        clearTimeout(openTimer);
+        openTimer = window.setTimeout(() => {
+          if (!interaction.active && !interaction.dragging) showWorkPair(items, index, zoom);
+        }, 260);
+      });
+      compare.addEventListener('dblclick', () => { clearTimeout(openTimer); }, { capture: true });
+      zoom?.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        clearTimeout(openTimer);
+        showWorkPair(items, index, zoom);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !interaction.active) return;
+        setActive(false);
+      });
+
+      function render(next, animate = true) {
+        setActive(false);
+        index = (next + items.length) % items.length;
+        const item = items[index];
+        [beforeImage, afterImage].forEach((image, i) => {
+          const photo = i === 0 ? item.before : item.after;
+          image.src = photo.src;
+          image.alt = photo.alt;
+          image.width = photo.width;
+          image.height = photo.height;
+        });
+        tag.textContent = item.category;
+        title.textContent = item.title;
+        location.textContent = item.location;
+        note.textContent = item.note;
+        link.href = item.href;
+        link.setAttribute('aria-label', `View project details for ${item.title}, ${item.location}`);
+        slider.setAttribute('aria-label', `Compare before and after photos of ${item.title}, ${item.location}`);
+        slider.value = '50';
+        split();
+        status.textContent = `Photo pair ${index + 1} of ${items.length}: ${item.category}, ${item.title}, ${item.location}.`;
+        if (animate) animateIn(compare);
+      }
+
+      const step = offset => render(index + offset);
+      all('[data-work-prev]', card).forEach(button => button.addEventListener('click', () => step(-1)));
+      all('[data-work-next]', card).forEach(button => button.addEventListener('click', () => step(1)));
+      zoom.addEventListener('click', () => showWorkPair(items, index, zoom));
+      card.addEventListener('keydown', event => {
+        if (event.target === slider) return;
+        if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        step(event.key === 'ArrowRight' ? 1 : -1);
+      });
+      render(0, false);
+    });
+  }
+
   function comparisons(figure) {
     const pairs = [
       {
-        title: 'Stucco Repair & Refinish', location: 'Greater Edmonton, AB', key: 'refinish', width: 1100, heights: [804, 807],
-        descriptions: ['Traditional grey stucco on a two-storey home before refinishing', 'The same exterior with a clean, new white stucco finish']
+        title: 'Stucco Repairs', location: 'Greater Edmonton, AB', key: 'stucco-repair', width: 1100, heights: [804, 807],
+        descriptions: ['Traditional grey stucco on a two-storey home before repair', 'The same exterior with a clean, new white stucco finish']
       },
       {
-        title: 'Stonework & Wall Repair', location: 'Greater Edmonton, AB', key: 'masonry', width: 1100, heights: [672, 681],
+        title: 'Parging', location: 'Greater Edmonton, AB', key: 'parging', width: 1060, heights: [795, 795],
+        descriptions: ['Cracked parging along the foundation of a brick home', 'The same foundation with new textured parging']
+      },
+      {
+        title: 'Masonry & Stonework', location: 'Greater Edmonton, AB', key: 'masonry', width: 1100, heights: [672, 681],
         descriptions: ['Damage exposed behind the stone at an entry corner', 'Restored stucco and a new stone finish on the same corner']
       },
       {
-        title: 'Parging & Finish', location: 'Greater Edmonton, AB', key: 'parging', width: 1060, heights: [795, 795],
-        descriptions: ['Cracked parging along the foundation of a brick home', 'The same foundation with new textured parging']
+        title: 'Stucco Installations', location: 'Greater Edmonton, AB', key: 'installation', width: 1080, heights: [810, 810],
+        descriptions: ['New exterior walls being finished with stucco on a home under construction', 'Finished stucco columns and exterior walls on a completed home']
       }
     ];
     const stage = $('.compare-stage', figure);
@@ -596,6 +1061,7 @@ const FORM_ENDPOINTS = {
   backToTop();
   navigation();
   all('.project-section').forEach(projects);
+  all('.featured-work').forEach(featuredWork);
   all('.comparison').forEach(comparisons);
   all('.reviews-section').forEach(reviews);
   all('form[data-form]').forEach(connectForm);
