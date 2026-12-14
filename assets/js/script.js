@@ -979,7 +979,7 @@ const FORM_ENDPOINTS = {
     if (field.required && !value) warning = field.tagName === 'SELECT' ? 'Choose a project type.' : 'This field is required.';
     else if (field.type === 'tel' && (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 10 || digits.length > 15)) warning = 'Include a valid area code and phone number.';
     else if (field.type === 'email' && (field.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) warning = 'Enter a valid email address.';
-    else if (field.name === 'description' && value.length < 5) warning = 'Please add a few details.';
+    else if (field.name === 'description' && value && value.length < 5) warning = 'Please add a few details.';
     field.setAttribute('aria-invalid', String(Boolean(warning)));
     const label = field.closest('.field');
     if (label) $('.field-error', label).textContent = warning;
@@ -1058,6 +1058,77 @@ const FORM_ENDPOINTS = {
   }
 
   stickyHeader();
+  function anchorScroll() {
+    const hash = window.location.hash;
+    if (!hash) return;
+    let target = null;
+    try { target = $(hash); } catch (_) { return; }
+    if (!target) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // scroll-margin-top on [id] accounts for sticky header
+    target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    try { target.focus({ preventScroll: true }); } catch (_) {}
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href*="#"]');
+    if (!link) return;
+    const url = new URL(link.href, window.location.href);
+    const samePath = url.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '');
+    if (!samePath || !url.hash) return;
+    let target = null;
+    try { target = $(url.hash); } catch (_) { return; }
+    if (!target) return;
+    event.preventDefault();
+    history.pushState(null, '', url.hash);
+    anchorScroll();
+  });
+  window.addEventListener('hashchange', () => anchorScroll());
+
+  function flooringPage() {
+    const root = document.querySelector('.flooring-v2');
+    if (!root) return;
+    // Before/after compare
+    const compare = root.querySelector('[data-fl-compare]');
+    if (compare) {
+      const range = compare.querySelector('[data-fl-range]');
+      const after = compare.querySelector('[data-fl-after]');
+      const set = (v) => {
+        const val = Math.max(0, Math.min(100, Number(v)));
+        if (after) after.style.width = val + '%';
+        compare.style.setProperty('--fl-split', val + '%');
+        if (range) range.setAttribute('aria-valuenow', String(val));
+      };
+      if (range) {
+        range.addEventListener('input', e => set(e.target.value));
+        set(range.value || 50);
+      }
+    }
+    // Gallery arrow nav (scrolls the gallery by one card)
+    root.querySelectorAll('[data-fl-gallery]').forEach(gallery => {
+      const name = gallery.getAttribute('data-fl-gallery');
+      const prev = root.querySelector(`[data-fl-prev="${name}"]`);
+      const next = root.querySelector(`[data-fl-next="${name}"]`);
+      const scrollByCard = (dir) => {
+        const card = gallery.querySelector('.fl-gallery__item');
+        const amount = card ? (card.getBoundingClientRect().width + 20) : gallery.clientWidth * 0.6;
+        gallery.scrollBy({ left: dir * amount, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      if (prev) prev.addEventListener('click', () => scrollByCard(-1));
+      if (next) next.addEventListener('click', () => scrollByCard(1));
+    });
+    // Reveal on scroll (lightweight)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const items = root.querySelectorAll('.fl-service-card, .fl-gallery__item, .fl-featured__item, .fl-testimonial, .fl-estimate__contact-card, .fl-estimate__form-wrap, .fl-compare__frame');
+      items.forEach(el => el.classList.add('fl-reveal'));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); } });
+      }, { threshold: 0.12 });
+      items.forEach(el => io.observe(el));
+    }
+  }
+  flooringPage();
+
   backToTop();
   navigation();
   all('.project-section').forEach(projects);
@@ -1065,6 +1136,12 @@ const FORM_ENDPOINTS = {
   all('.comparison').forEach(comparisons);
   all('.reviews-section').forEach(reviews);
   all('form[data-form]').forEach(connectForm);
+  if (window.location.hash) {
+    const run = () => window.setTimeout(anchorScroll, 60);
+    run();
+    window.addEventListener('load', run, { once: true });
+    window.addEventListener('pageshow', run);
+  }
   if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
